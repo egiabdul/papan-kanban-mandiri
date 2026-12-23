@@ -1,17 +1,42 @@
-// src/components/TaskList.jsx (Hasil Vibe Coding Terverifikasi — Iterasi 2)
+// src/components/TaskList.jsx (Iterasi 2 + Iterasi 3: Filter & Pencarian)
 import { useState } from 'react';
 
 function TaskList({ tasks, onToggleTask, onDeleteTask }) {
   const [filter, setFilter] = useState('Semua');
+  const [searchQuery, setSearchQuery] = useState('');
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+
   const filteredTasks = tasks.filter((task) => {
-    if (filter === 'Aktif') return !task.completed;
-    if (filter === 'Selesai') return task.completed;
-    return true;
+    const cocokStatus =
+      filter === 'Aktif' ? !task.completed : filter === 'Selesai' ? task.completed : true;
+    const cocokPencarian =
+      normalizedQuery === '' || task.title.toLowerCase().includes(normalizedQuery);
+    return cocokStatus && cocokPencarian;
   });
   const completedCount = tasks.filter((t) => t.completed).length;
+  const adaKataKunci = normalizedQuery !== '';
 
   return (
     <div>
+      <div className="baris baris-pencarian">
+        <input
+          className="input input-cari"
+          type="search"
+          placeholder="Cari judul tugas..."
+          aria-label="Cari tugas"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+        />
+        {searchQuery.trim() !== '' && (
+          <button
+            type="button"
+            className="tombol tombol-filter tombol-bersihkan"
+            onClick={() => setSearchQuery('')}
+          >
+            Bersihkan
+          </button>
+        )}
+      </div>
       <div className="baris" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
         <div className="baris">
           {['Semua', 'Aktif', 'Selesai'].map((status) => (
@@ -31,7 +56,11 @@ function TaskList({ tasks, onToggleTask, onDeleteTask }) {
         </span>
       </div>
       {filteredTasks.length === 0 ? (
-        <p className="kosong">Tidak ada tugas pada kategori ini.</p>
+        <p className="kosong">
+          {adaKataKunci
+            ? `Tidak ada tugas yang cocok dengan pencarian "${searchQuery.trim()}".`
+            : 'Tidak ada tugas pada kategori ini.'}
+        </p>
       ) : (
         <ul className="daftar-tugas">
           {filteredTasks.map((task) => (

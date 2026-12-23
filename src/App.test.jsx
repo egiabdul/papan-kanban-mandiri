@@ -79,6 +79,31 @@ describe('App (integrasi TaskForm + TaskList)', () => {
     expect(JSON.parse(localStorage.getItem('kanban-mandiri-tasks'))).toEqual([]);
   });
 
+  it('pencarian bekerja bersama filter dan aksi checklist pada state App', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.type(screen.getByLabelText('Judul tugas'), 'Belajar GitHub Flow');
+    await user.click(screen.getByRole('button', { name: 'Tambah' }));
+
+    const inputCari = screen.getByRole('searchbox', { name: 'Cari tugas' });
+    await user.type(inputCari, 'github');
+    expect(screen.getByText('Belajar GitHub Flow')).toBeInTheDocument();
+    expect(screen.queryByText('Contoh Tugas Awal dari PRD')).not.toBeInTheDocument();
+    expect(screen.getByText('0 dari 2 selesai')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('checkbox', { name: 'Tandai selesai: Belajar GitHub Flow' }));
+    expect(screen.getByText('1 dari 2 selesai')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Aktif' }));
+    expect(screen.getByText('Tidak ada tugas yang cocok dengan pencarian "github".')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Selesai' }));
+    expect(screen.getByText('Belajar GitHub Flow')).toHaveClass('selesai');
+    const saved = JSON.parse(localStorage.getItem('kanban-mandiri-tasks'));
+    expect(saved.find((t) => t.title === 'Belajar GitHub Flow').completed).toBe(true);
+  });
+
   it('kembali ke contoh bawaan saat isi localStorage rusak', () => {
     localStorage.setItem('kanban-mandiri-tasks', '{bukan-json');
     render(<App />);
