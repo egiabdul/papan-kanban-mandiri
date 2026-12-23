@@ -1,7 +1,8 @@
-// src/App.jsx (Versi Iterasi 1 — Fondasi Awal)
+// src/App.jsx (Integrasi Lengkap TaskForm + TaskList)
 import { useState, useEffect } from 'react';
 import './App.css';
 import TaskForm from './components/TaskForm';
+import TaskList from './components/TaskList';
 
 const STORAGE_KEY = 'kanban-mandiri-tasks';
 const CONTOH_TUGAS = [
@@ -28,6 +29,16 @@ function App() {
     setTasks((prevTasks) => [...prevTasks, newTask]);
   };
 
+  const handleToggleTask = (id) => {
+    setTasks((prevTasks) =>
+      prevTasks.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t)),
+    );
+  };
+
+  const handleDeleteTask = (id) => {
+    setTasks((prevTasks) => prevTasks.filter((t) => t.id !== id));
+  };
+
   return (
     <div className="wadah">
       <header className="header-app">
@@ -38,7 +49,15 @@ function App() {
         <h2>Tambah Tugas Baru</h2>
         <TaskForm onAddTask={handleAddTask} />
       </section>
-      <p>Total tugas tersimpan di localStorage: {tasks.length}</p>
+      <section className="kartu">
+        <h2>Daftar Tugas</h2>
+        <TaskList
+          tasks={tasks}
+          onToggleTask={handleToggleTask}
+          onDeleteTask={handleDeleteTask}
+        />
+      </section>
+      <footer className="footer-app">Tugas tersimpan otomatis di browser Anda.</footer>
     </div>
   );
 }

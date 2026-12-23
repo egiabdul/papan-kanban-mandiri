@@ -3,15 +3,16 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import App from './App';
 
-describe('App (fondasi Iterasi 1)', () => {
+describe('App (integrasi TaskForm + TaskList)', () => {
   beforeEach(() => {
     localStorage.clear();
   });
 
-  it('menampilkan judul aplikasi dan satu contoh tugas bawaan', () => {
+  it('menampilkan judul aplikasi, contoh tugas bawaan, dan ringkasan selesai', () => {
     render(<App />);
     expect(screen.getByRole('heading', { level: 1, name: 'Papan Kanban Tugas Mandiri' })).toBeInTheDocument();
-    expect(screen.getByText('Total tugas tersimpan di localStorage: 1')).toBeInTheDocument();
+    expect(screen.getByText('Contoh Tugas Awal dari PRD')).toBeInTheDocument();
+    expect(screen.getByText('0 dari 1 selesai')).toBeInTheDocument();
     expect(JSON.parse(localStorage.getItem('kanban-mandiri-tasks'))).toHaveLength(1);
   });
 
@@ -26,10 +27,11 @@ describe('App (fondasi Iterasi 1)', () => {
 
     render(<App />);
 
-    expect(screen.getByText('Total tugas tersimpan di localStorage: 2')).toBeInTheDocument();
+    expect(screen.getByText('Tugas dari penyimpanan')).toBeInTheDocument();
+    expect(screen.getByText('1 dari 2 selesai')).toBeInTheDocument();
   });
 
-  it('menambah tugas baru dan menyimpannya otomatis ke localStorage', async () => {
+  it('menambah tugas baru, menampilkannya, dan menyimpan otomatis ke localStorage', async () => {
     const user = userEvent.setup();
     render(<App />);
 
@@ -37,7 +39,8 @@ describe('App (fondasi Iterasi 1)', () => {
     await user.selectOptions(screen.getByLabelText('Prioritas tugas'), 'Tinggi');
     await user.click(screen.getByRole('button', { name: 'Tambah' }));
 
-    expect(screen.getByText('Total tugas tersimpan di localStorage: 2')).toBeInTheDocument();
+    expect(screen.getByText('Belajar GitHub Flow')).toBeInTheDocument();
+    expect(screen.getByText('0 dari 2 selesai')).toBeInTheDocument();
     const saved = JSON.parse(localStorage.getItem('kanban-mandiri-tasks'));
     expect(saved).toHaveLength(2);
     expect(saved[1]).toMatchObject({
@@ -48,9 +51,37 @@ describe('App (fondasi Iterasi 1)', () => {
     expect(Object.keys(saved[1]).sort()).toEqual(['completed', 'id', 'priority', 'title']);
   });
 
+  it('menandai tugas selesai, memperbarui ringkasan, dan menyimpannya', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole('checkbox', { name: 'Tandai selesai: Contoh Tugas Awal dari PRD' }));
+
+    expect(screen.getByText('1 dari 1 selesai')).toBeInTheDocument();
+    expect(screen.getByText('Contoh Tugas Awal dari PRD')).toHaveClass('selesai');
+    expect(JSON.parse(localStorage.getItem('kanban-mandiri-tasks'))[0].completed).toBe(true);
+
+    await user.click(screen.getByRole('button', { name: 'Aktif' }));
+    expect(screen.getByText('Tidak ada tugas pada kategori ini.')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Selesai' }));
+    expect(screen.getByText('Contoh Tugas Awal dari PRD')).toBeInTheDocument();
+  });
+
+  it('menghapus tugas dan memperbarui localStorage', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole('button', { name: 'Hapus' }));
+
+    expect(screen.getByText('0 dari 0 selesai')).toBeInTheDocument();
+    expect(screen.getByText('Tidak ada tugas pada kategori ini.')).toBeInTheDocument();
+    expect(JSON.parse(localStorage.getItem('kanban-mandiri-tasks'))).toEqual([]);
+  });
+
   it('kembali ke contoh bawaan saat isi localStorage rusak', () => {
     localStorage.setItem('kanban-mandiri-tasks', '{bukan-json');
     render(<App />);
-    expect(screen.getByText('Total tugas tersimpan di localStorage: 1')).toBeInTheDocument();
+    expect(screen.getByText('0 dari 1 selesai')).toBeInTheDocument();
   });
 });
