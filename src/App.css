@@ -34,6 +34,9 @@ select { font-family: inherit; }
 .kartu h2 { margin: 0 0 14px; font-size: 17px; color: #1B365D; }
 
 .baris { display: flex; gap: 8px; flex-wrap: wrap; }
+.baris-pencarian { margin-bottom: 12px; flex-wrap: nowrap; align-items: center; }
+.baris-pencarian .input-cari { min-width: 0; }
+.baris-pencarian .tombol-bersihkan { flex-shrink: 0; }
 
 .input,
 .select {
@@ -121,6 +124,8 @@ select { font-family: inherit; }
   .kartu { padding: 16px; }
   .baris > .select { flex: 1 1 120px; }
   .baris > .tombol { flex: 1 1 120px; }
+  .baris-pencarian { flex-wrap: wrap; }
+  .baris-pencarian .tombol-bersihkan { flex: 1 1 100%; }
   .item-tugas { flex-wrap: wrap; }
   .item-tugas .judul-tugas { min-width: calc(100% - 34px); }
   .item-tugas .badge { margin-left: 27px; }
