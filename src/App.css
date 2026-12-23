@@ -108,6 +108,13 @@ select { font-family: inherit; }
 .galat { color: #DC2626; font-size: 12px; margin: 6px 0 0; }
 .kosong { text-align: center; color: #6B7280; font-style: italic; padding: 16px 0; }
 
+.footer-app {
+  margin-top: 4px;
+  text-align: center;
+  color: #6B7280;
+  font-size: 12px;
+}
+
 @media (max-width: 560px) {
   .wadah { padding: 28px 14px 40px; }
   .header-app h1 { font-size: 23px; }
