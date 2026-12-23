@@ -10,7 +10,7 @@ describe('App (integrasi TaskForm + TaskList)', () => {
 
   it('menampilkan judul aplikasi, contoh tugas bawaan, dan ringkasan selesai', () => {
     render(<App />);
-    expect(screen.getByRole('heading', { level: 1, name: 'Manajemen Tugas Harian' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Papan Kanban Praktikum Web' })).toBeInTheDocument();
     expect(screen.getByText('Contoh Tugas Awal dari PRD')).toBeInTheDocument();
     expect(screen.getByText('0 dari 1 selesai')).toBeInTheDocument();
     expect(JSON.parse(localStorage.getItem('kanban-mandiri-tasks'))).toHaveLength(1);
